@@ -110,13 +110,13 @@ var (
 
 func InitCommonControlsEx(icc *INITCOMMONCONTROLSEX) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procInitCommonControlsEx.Addr(), uintptr(unsafe.Pointer(icc)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
 func ChooseColor(cc *CHOOSECOLOR) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procChooseColorW.Addr(), uintptr(unsafe.Pointer(cc)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -128,13 +128,13 @@ func commDlgExtendedError() (code int) {
 
 func GetOpenFileName(ofn *OPENFILENAME) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procGetOpenFileNameW.Addr(), uintptr(unsafe.Pointer(ofn)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
 func GetSaveFileName(ofn *OPENFILENAME) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procGetSaveFileNameW.Addr(), uintptr(unsafe.Pointer(ofn)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -146,7 +146,7 @@ func CreateFontIndirect(lf *LOGFONT) (ret Handle) {
 
 func DeleteObject(o Handle) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procDeleteObject.Addr(), uintptr(o))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -158,7 +158,7 @@ func GetDeviceCaps(dc Handle, index int) (ret int) {
 
 func ActivateActCtx(actCtx Handle, cookie *uintptr) (err error) {
 	r1, _, e1 := syscall.SyscallN(procActivateActCtx.Addr(), uintptr(actCtx), uintptr(unsafe.Pointer(cookie)))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -175,7 +175,7 @@ func CreateActCtx(actCtx *ACTCTX) (ret Handle, err error) {
 
 func DeactivateActCtx(flags uint32, cookie uintptr) (err error) {
 	r1, _, e1 := syscall.SyscallN(procDeactivateActCtx.Addr(), uintptr(flags), uintptr(cookie))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -220,8 +220,8 @@ func ReleaseActCtx(actCtx Handle) {
 
 func CoCreateInstance(clsid *GUID, unkOuter *IUnknown, clsContext int32, iid *GUID, address unsafe.Pointer) (res error) {
 	r0, _, _ := syscall.SyscallN(procCoCreateInstance.Addr(), uintptr(unsafe.Pointer(clsid)), uintptr(unsafe.Pointer(unkOuter)), uintptr(clsContext), uintptr(unsafe.Pointer(iid)), uintptr(address))
-	if r0 != 0 {
-		res = syscall.Errno(r0)
+	if uint32(r0) != 0 {
+		res = syscall.Errno(uint32(r0))
 	}
 	return
 }
@@ -243,21 +243,21 @@ func SHBrowseForFolder(bi *BROWSEINFO) (ret *ITEMIDLIST) {
 
 func SHCreateItemFromParsingName(path *uint16, bc *IBindCtx, iid *GUID, item **IShellItem) (res error) {
 	r0, _, _ := syscall.SyscallN(procSHCreateItemFromParsingName.Addr(), uintptr(unsafe.Pointer(path)), uintptr(unsafe.Pointer(bc)), uintptr(unsafe.Pointer(iid)), uintptr(unsafe.Pointer(item)))
-	if r0 != 0 {
-		res = syscall.Errno(r0)
+	if uint32(r0) != 0 {
+		res = syscall.Errno(uint32(r0))
 	}
 	return
 }
 
 func SHGetPathFromIDListEx(ptr *ITEMIDLIST, path *uint16, pathLen int, opts int) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procSHGetPathFromIDListEx.Addr(), uintptr(unsafe.Pointer(ptr)), uintptr(unsafe.Pointer(path)), uintptr(pathLen), uintptr(opts))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
 func ShellNotifyIcon(message uint32, data *NOTIFYICONDATA) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procShell_NotifyIconW.Addr(), uintptr(message), uintptr(unsafe.Pointer(data)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -301,7 +301,7 @@ func DefWindowProc(wnd HWND, msg uint32, wparam uintptr, lparam unsafe.Pointer) 
 
 func DestroyIcon(icon Handle) (err error) {
 	r1, _, e1 := syscall.SyscallN(procDestroyIcon.Addr(), uintptr(icon))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -309,7 +309,7 @@ func DestroyIcon(icon Handle) (err error) {
 
 func DestroyWindow(wnd HWND) (err error) {
 	r1, _, e1 := syscall.SyscallN(procDestroyWindow.Addr(), uintptr(wnd))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -327,13 +327,13 @@ func EnableWindow(wnd HWND, enable bool) (ok bool) {
 		_p0 = 1
 	}
 	r0, _, _ := syscall.SyscallN(procEnableWindow.Addr(), uintptr(wnd), uintptr(_p0))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
 func EnumWindows(enumFunc uintptr, lparam unsafe.Pointer) (err error) {
 	r1, _, e1 := syscall.SyscallN(procEnumChildWindows.Addr(), uintptr(enumFunc), uintptr(lparam))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -384,7 +384,7 @@ func GetWindowDC(wnd HWND) (ret Handle) {
 
 func GetWindowRect(wnd HWND, cmdShow *RECT) (err error) {
 	r1, _, e1 := syscall.SyscallN(procGetWindowRect.Addr(), uintptr(wnd), uintptr(unsafe.Pointer(cmdShow)))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -410,7 +410,7 @@ func getWindowText(wnd HWND, str *uint16, maxCount int) (ret int, err error) {
 
 func IsDialogMessage(wnd HWND, msg *MSG) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procIsDialogMessageW.Addr(), uintptr(wnd), uintptr(unsafe.Pointer(msg)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -430,7 +430,7 @@ func PostQuitMessage(exitCode int) {
 
 func RegisterClassEx(cls *WNDCLASSEX) (err error) {
 	r1, _, e1 := syscall.SyscallN(procRegisterClassExW.Addr(), uintptr(unsafe.Pointer(cls)))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -438,7 +438,7 @@ func RegisterClassEx(cls *WNDCLASSEX) (err error) {
 
 func ReleaseDC(wnd HWND, dc Handle) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procReleaseDC.Addr(), uintptr(wnd), uintptr(dc))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -450,7 +450,7 @@ func SendMessage(wnd HWND, msg uint32, wparam uintptr, lparam uintptr) (ret uint
 
 func SetDlgItemText(dlg HWND, dlgItemID int, str *uint16) (err error) {
 	r1, _, e1 := syscall.SyscallN(procSetDlgItemTextW.Addr(), uintptr(dlg), uintptr(dlgItemID), uintptr(unsafe.Pointer(str)))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -467,7 +467,7 @@ func SetFocus(wnd HWND) (ret HWND, err error) {
 
 func SetForegroundWindow(wnd HWND) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procSetForegroundWindow.Addr(), uintptr(wnd))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
@@ -495,7 +495,7 @@ func SetWindowLong(wnd HWND, index int, newLong int) (ret int, err error) {
 
 func SetWindowPos(wnd HWND, wndInsertAfter HWND, x int, y int, cx int, cy int, flags int) (err error) {
 	r1, _, e1 := syscall.SyscallN(procSetWindowPos.Addr(), uintptr(wnd), uintptr(wndInsertAfter), uintptr(x), uintptr(y), uintptr(cx), uintptr(cy), uintptr(flags))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -503,7 +503,7 @@ func SetWindowPos(wnd HWND, wndInsertAfter HWND, x int, y int, cx int, cy int, f
 
 func SetWindowText(wnd HWND, text *uint16) (err error) {
 	r1, _, e1 := syscall.SyscallN(procSetWindowTextW.Addr(), uintptr(wnd), uintptr(unsafe.Pointer(text)))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -520,13 +520,13 @@ func SetWindowsHookEx(idHook int, fn uintptr, mod Handle, threadID uint32) (ret 
 
 func ShowWindow(wnd HWND, cmdShow int) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procShowWindow.Addr(), uintptr(wnd), uintptr(cmdShow))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
 func SystemParametersInfo(action int, uiParam uintptr, pvParam unsafe.Pointer, winIni int) (err error) {
 	r1, _, e1 := syscall.SyscallN(procSystemParametersInfoW.Addr(), uintptr(action), uintptr(uiParam), uintptr(pvParam), uintptr(winIni))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -534,13 +534,13 @@ func SystemParametersInfo(action int, uiParam uintptr, pvParam unsafe.Pointer, w
 
 func TranslateMessage(msg *MSG) (ok bool) {
 	r0, _, _ := syscall.SyscallN(procTranslateMessage.Addr(), uintptr(unsafe.Pointer(msg)))
-	ok = r0 != 0
+	ok = uint32(r0) != 0
 	return
 }
 
 func UnhookWindowsHookEx(hk Handle) (err error) {
 	r1, _, e1 := syscall.SyscallN(procUnhookWindowsHookEx.Addr(), uintptr(hk))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -548,7 +548,7 @@ func UnhookWindowsHookEx(hk Handle) (err error) {
 
 func UnregisterClass(className *uint16, instance Handle) (err error) {
 	r1, _, e1 := syscall.SyscallN(procUnregisterClassW.Addr(), uintptr(unsafe.Pointer(className)), uintptr(instance))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
@@ -560,7 +560,7 @@ func WTSSendMessage(server Handle, sessionID uint32, title *uint16, titleLength 
 		_p0 = 1
 	}
 	r1, _, e1 := syscall.SyscallN(procWTSSendMessageW.Addr(), uintptr(server), uintptr(sessionID), uintptr(unsafe.Pointer(title)), uintptr(titleLength), uintptr(unsafe.Pointer(message)), uintptr(messageLength), uintptr(style), uintptr(timeout), uintptr(unsafe.Pointer(response)), uintptr(_p0))
-	if r1 == 0 {
+	if uint32(r1) == 0 {
 		err = errnoErr(e1)
 	}
 	return
