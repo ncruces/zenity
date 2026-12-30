@@ -1,13 +1,12 @@
 package zenity
 
 import (
-	"encoding/xml"
+	"encoding/base64"
 	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"syscall"
 	"text/template"
 	"time"
@@ -33,12 +32,12 @@ func notify(text string, opts options) error {
 		Text  string
 		Icon  string
 	}{
-		Title: "zenity",
-		Text:  text,
+		Title: base64.StdEncoding.EncodeToString([]byte("zenity")),
+		Text:  base64.StdEncoding.EncodeToString([]byte(text)),
 	}
 
 	if opts.title != nil {
-		data.Title = *opts.title
+		data.Title = base64.StdEncoding.EncodeToString([]byte(*opts.title))
 	}
 
 	if i, ok := opts.icon.(string); ok {
@@ -46,10 +45,11 @@ func notify(text string, opts options) error {
 		if err != nil {
 			return err
 		}
-		data.Icon, err = filepath.Abs(i)
+		icon, err := filepath.Abs(i)
 		if err != nil {
 			return err
 		}
+		data.Icon = base64.StdEncoding.EncodeToString([]byte(icon))
 	}
 
 	err = script.Execute(file, data)
@@ -169,28 +169,24 @@ func wtsMessage(text string, opts options) error {
 		flags, timeout, &res, false)
 }
 
-var script = template.Must(template.New("").Funcs(template.FuncMap{"xml": func(s string) string {
-	var buf strings.Builder
-	xml.EscapeText(&buf, []byte(s))
-	return buf.String()
-}}).Parse("\xEF\xBB\xBF" + `
+var script = template.Must(template.New("").Parse("\xEF\xBB\xBF" + `
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
 [Windows.UI.Notifications.ToastNotification, Windows.UI.Notifications, ContentType = WindowsRuntime]
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
 
-$title = @"
-{{.Title}}
-"@
+$title = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{{.Title}}'))
+$text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{{.Text}}'))
+$icon = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{{.Icon}}'))
 
 $data = @"
 <toast activationType="protocol">
  <visual>
   <binding template="ToastGeneric">
    {{- if .Text}}
-    <text><![CDATA[{{.Text}}]]></text>
+    <text>$([Security.SecurityElement]::Escape($text))</text>
    {{- end}}
    {{- if .Icon}}
-    <image placement="appLogoOverride" src="{{xml .Icon}}" />
+    <image placement="appLogoOverride" src="$([Security.SecurityElement]::Escape($icon))" />
    {{- end}}
   </binding>
  </visual>
